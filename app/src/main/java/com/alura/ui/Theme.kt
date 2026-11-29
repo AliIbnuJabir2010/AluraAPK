@@ -1,6 +1,11 @@
 package com.alura.ui
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
@@ -87,3 +92,14 @@ fun Ico(s: IcoSpec, color: Color, size: Dp = 24.dp, modifier: Modifier = Modifie
         }
     }
 }
+
+/**
+ * Permukaan kaca: gradasi putih transparan + tepi bercahaya (sama dengan GlassNav).
+ * Di gaya Paper tetap memakai warna kartu biasa.
+ */
+fun Modifier.glass(shape: Shape, tint: Color = Color.White, strength: Float = 1f): Modifier =
+    if (activeAluraStyle == AluraStyle.PAPER) this.clip(shape).background(CardC)
+    else this
+        .clip(shape)
+        .background(Brush.linearGradient(listOf(tint.copy(.17f * strength), tint.copy(.05f * strength), tint.copy(.10f * strength))))
+        .border(1.dp, Brush.verticalGradient(listOf(Color.White.copy(.32f), Color.White.copy(.05f))), shape)

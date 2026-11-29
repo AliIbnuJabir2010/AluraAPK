@@ -27,6 +27,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.geometry.Offset
@@ -282,7 +283,7 @@ fun SectionTitle(text: String) {
 @Composable
 fun MenuRow(title: String, sub: String? = null, onClick: (() -> Unit)? = null) {
     Row(
-        Modifier.fillMaxWidth().padding(bottom = 8.dp).clip(RoundedCornerShape(8.dp)).background(CardC)
+        Modifier.fillMaxWidth().padding(bottom = 8.dp).glass(RoundedCornerShape(14.dp))
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
             .padding(14.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -298,7 +299,7 @@ fun MenuRow(title: String, sub: String? = null, onClick: (() -> Unit)? = null) {
 @Composable
 fun InfoRow(label: String, value: String) {
     Row(
-        Modifier.fillMaxWidth().padding(bottom = 8.dp).clip(RoundedCornerShape(14.dp)).background(CardC).padding(14.dp),
+        Modifier.fillMaxWidth().padding(bottom = 8.dp).glass(RoundedCornerShape(14.dp)).padding(14.dp),
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
         Text(label, fontSize = 14.sp)
@@ -382,28 +383,43 @@ fun MiniPlayer(ps: PS, p: Player, onOpen: () -> Unit, modifier: Modifier = Modif
     val t = ps.track ?: return
     val (position, duration) = rememberPlaybackProgress(p, ps.playing)
     val frac = if (duration > 0) (position.toFloat() / duration).coerceIn(0f, 1f) else 0f
-    val shape = RoundedCornerShape(8.dp)
+    val shape = RoundedCornerShape(22.dp)
+    val tint = artTint(t)
+    val glassCircle = CircleShape
     Column(
-        modifier.fillMaxWidth().clip(shape)
-            .background(androidx.compose.ui.graphics.lerp(artTint(t), Color.Black, .35f))
+        modifier.fillMaxWidth()
+            .shadow(10.dp, shape, ambientColor = Color.Black, spotColor = Color.Black)
+            .clip(shape)
+            .background(Brush.verticalGradient(listOf(
+                androidx.compose.ui.graphics.lerp(tint, Color.Black, .25f).copy(.86f),
+                androidx.compose.ui.graphics.lerp(tint, Color.Black, .55f).copy(.82f)
+            )))
+            .background(Brush.linearGradient(listOf(Color.White.copy(.20f), Color.White.copy(.03f), Color.White.copy(.10f))))
+            .border(1.dp, Brush.verticalGradient(listOf(Color.White.copy(.40f), Color.White.copy(.06f))), shape)
             .clickable(onClick = onOpen)
     ) {
-        Row(Modifier.padding(horizontal = 8.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Art(t, 40.dp, 4.dp)
+        Row(Modifier.padding(start = 8.dp, end = 8.dp, top = 8.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Art(t, 42.dp, 12.dp)
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
                 Text(t.title, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(t.artist, fontSize = 12.sp, color = Color.White.copy(.7f), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            Box(Modifier.size(40.dp).clickable { if (p.isPlaying) p.pause() else p.play() }, Alignment.Center) {
-                Ico(if (ps.playing) Icons.PAUSE else Icons.PLAY, Color.White, 22.dp)
+            Box(
+                Modifier.size(40.dp).clip(glassCircle)
+                    .background(Brush.verticalGradient(listOf(Color.White.copy(.34f), Color.White.copy(.10f))))
+                    .border(1.dp, Color.White.copy(.35f), glassCircle)
+                    .clickable { if (p.isPlaying) p.pause() else p.play() },
+                Alignment.Center
+            ) {
+                Ico(if (ps.playing) Icons.PAUSE else Icons.PLAY, Color.White, 20.dp)
             }
             Box(Modifier.size(40.dp).clickable { p.seekToNextMediaItem() }, Alignment.Center) {
                 Ico(Icons.NEXT, Color.White, 22.dp)
             }
         }
-        Box(Modifier.fillMaxWidth().height(2.dp).background(Color.White.copy(.25f))) {
-            Box(Modifier.fillMaxWidth(frac).fillMaxHeight().background(Color.White))
+        Box(Modifier.padding(horizontal = 14.dp).padding(bottom = 8.dp).fillMaxWidth().height(3.dp).clip(CircleShape).background(Color.White.copy(.22f))) {
+            Box(Modifier.fillMaxWidth(frac).fillMaxHeight().clip(CircleShape).background(Color.White))
         }
     }
 }

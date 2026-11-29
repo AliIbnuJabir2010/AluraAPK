@@ -58,7 +58,7 @@ internal val BOTTOM = 190.dp
 @Composable
 private fun QuickTile(title: String, p: Playlist?, modifier: Modifier, onClick: () -> Unit) {
     Row(
-        modifier.height(48.dp).clip(RoundedCornerShape(4.dp)).background(Card2).clickable(onClick = onClick),
+        modifier.height(48.dp).glass(RoundedCornerShape(8.dp)).clickable(onClick = onClick),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
@@ -199,7 +199,7 @@ fun SearchScreen(vm: AppViewModel, ps: PS) {
                         row.forEach { c ->
                             val sel = cat == c
                             Box(
-                                Modifier.weight(1f).clip(RoundedCornerShape(8.dp)).background(if (sel) Color.White else Card2)
+                                Modifier.weight(1f).then(if (sel) Modifier.clip(RoundedCornerShape(12.dp)).background(Color.White) else Modifier.glass(RoundedCornerShape(12.dp)))
                                     .clickable { vm.setCategory(c) }.padding(vertical = 16.dp),
                                 Alignment.Center
                             ) { Text(c.label, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = if (sel) Color(0xFF121212) else Txt) }
@@ -214,7 +214,7 @@ fun SearchScreen(vm: AppViewModel, ps: PS) {
                 listOf("Semua", "Artis Asli", "Cover").forEachIndexed { i, label ->
                     val sel = filter == i
                     Box(
-                        Modifier.clip(CircleShape).background(if (sel) Color.White else Card2)
+                        Modifier.then(if (sel) Modifier.clip(CircleShape).background(Color.White) else Modifier.glass(CircleShape))
                             .clickable { vm.setSearchFilter(i) }.padding(horizontal = 16.dp, vertical = 8.dp)
                     ) { Text(label, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = if (sel) Color(0xFF121212) else Txt) }
                 }
@@ -269,7 +269,7 @@ fun ProfileScreen(vm: AppViewModel, onOpen: (LibPage) -> Unit, onAbout: () -> Un
 @Composable
 private fun SettingToggle(title: String, sub: String, checked: Boolean, onChange: (Boolean) -> Unit) {
     Row(
-        Modifier.fillMaxWidth().padding(bottom = 8.dp).clip(RoundedCornerShape(8.dp)).background(CardC)
+        Modifier.fillMaxWidth().padding(bottom = 8.dp).glass(RoundedCornerShape(14.dp))
             .clickable { onChange(!checked) }.padding(14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
