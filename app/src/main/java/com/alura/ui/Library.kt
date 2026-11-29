@@ -32,23 +32,30 @@ enum class LibPage(val title: String) {
 private fun SpotifyImportBox(vm: AppViewModel) {
     var link by remember { mutableStateOf("") }
     val status by vm.importStatus.collectAsStateWithLifecycle()
+    val doImport = { if (link.isNotBlank()) { vm.importSpotify(link.trim()); link = "" } }
     Column(Modifier.fillMaxWidth().padding(bottom = 14.dp)) {
-        androidx.compose.foundation.text.BasicTextField(
-            value = link, onValueChange = { link = it }, singleLine = true,
-            textStyle = androidx.compose.ui.text.TextStyle(color = Txt, fontSize = 14.sp),
-            cursorBrush = androidx.compose.ui.graphics.SolidColor(Acc),
-            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Go),
-            keyboardActions = androidx.compose.foundation.text.KeyboardActions(onGo = {
-                if (link.isNotBlank()) { vm.importSpotify(link.trim()); link = "" }
-            }),
-            modifier = Modifier.fillMaxWidth(),
-            decorationBox = { inner ->
-                Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(Card2).padding(14.dp)) {
-                    if (link.isEmpty()) Text("Impor dari Spotify: tempel link playlist, lalu Enter", color = Mut, fontSize = 14.sp)
-                    inner()
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            androidx.compose.foundation.text.BasicTextField(
+                value = link, onValueChange = { link = it }, singleLine = true,
+                textStyle = androidx.compose.ui.text.TextStyle(color = Txt, fontSize = 14.sp),
+                cursorBrush = androidx.compose.ui.graphics.SolidColor(Acc),
+                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Go),
+                keyboardActions = androidx.compose.foundation.text.KeyboardActions(onGo = { doImport() }),
+                modifier = Modifier.weight(1f),
+                decorationBox = { inner ->
+                    Box(Modifier.fillMaxWidth().height(48.dp).clip(RoundedCornerShape(8.dp)).background(Card2).padding(horizontal = 14.dp), Alignment.CenterStart) {
+                        if (link.isEmpty()) Text("Tempel link playlist Spotify", color = Mut, fontSize = 14.sp)
+                        inner()
+                    }
                 }
-            }
-        )
+            )
+            Spacer(Modifier.width(8.dp))
+            Box(
+                Modifier.height(48.dp).clip(RoundedCornerShape(8.dp)).background(Acc)
+                    .clickable(onClick = doImport).padding(horizontal = 18.dp),
+                Alignment.Center
+            ) { Text("Impor", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = androidx.compose.ui.graphics.Color(0xFF121212)) }
+        }
         status?.let { Text(it, color = Mut, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp)) }
     }
 }
